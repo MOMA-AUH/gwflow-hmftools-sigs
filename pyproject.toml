@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "gwflow-hmftools-sigs"
 version = "0.1.0"
-description = "Count lines in a text file with gwflow"
+description = "Fit mutational signatures to PURPLE somatic calls"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]

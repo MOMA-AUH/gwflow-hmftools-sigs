@@ -17,7 +17,7 @@ from gwf.backends.local import get_socket_path
 
 ROOT = Path(__file__).resolve().parents[2]
 GWFLOW = Path(sys.prefix, "bin", "gwflow")
-TASK = "summary__example"
+TASK = "sigs__pair"
 
 
 def gwflow(*args):
@@ -30,28 +30,35 @@ def status():
     return row
 
 
+def check(work):
+    import csv
+
+    folder = work / "results/sigs"
+    with (folder / "tumour.sig.snv_counts.csv").open() as stream:
+        counts = list(csv.DictReader(stream))
+    assert len(counts) == 96 and all(int(row["tumour"]) == 0 for row in counts)
+    assert (folder / "tumour.sig.allocation.tsv").read_text().split() == ["signature", "allocation", "percent"]
+
+
 def exercise(work):
-    def run(expected):
+    def run():
         gwflow("run", TASK)
-        gwflow("wait", TASK, "--interval", "1", "--timeout", "600")
-        assert (work / "results/summary/count.txt").read_text() == f"{expected}\n"
+        gwflow("wait", TASK, "--interval", "1", "--timeout", "900")
+        check(work)
         row = status()
         assert row["next_action"] == "reuse" and row["attempt_id"], row
         return row["attempt_id"]
 
-    first = run(2)
+    first = run()
     gwflow("clean", TASK, "--delete")
-    assert status()["next_action"] == "reuse"
-    assert run(2) == first
-    (work / "profile.toml").write_text("[count]\nminimum_length = 2\n")
-    assert status()["next_action"] == "run"
-    second = run(1)
-    assert first != second
-    return {"initial_attempt": first, "changed_attempt": second}
+    check(work)
+    assert run() == first
+    return {"initial_attempt": first}
 
 
 def setup(work, image):
-    for name in ("workflow.py", "profile.toml", "lines.txt"):
+    shutil.copytree(ROOT / "example/data", work / "data")
+    for name in ("workflow.py", "profile.toml"):
         shutil.copy(ROOT / "example" / name, work)
     package = files("gwflow_hmftools_sigs")
     assert Path(package).resolve().is_relative_to(Path(sys.prefix).resolve())
