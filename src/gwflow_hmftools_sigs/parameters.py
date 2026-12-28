@@ -1,12 +1,8 @@
-from dataclasses import dataclass
+import re
 
 
-@dataclass(frozen=True)
-class CountParameters:
-    """Minimum number of characters per line, excluding the line ending."""
-
-    minimum_length: int = 0
-
-    def __post_init__(self):
-        if type(self.minimum_length) is not int or self.minimum_length < 0:
-            raise ValueError("minimum_length must be a nonnegative integer")
+def validate_sample(tumor):
+    if not isinstance(tumor, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]*", tumor):
+        raise ValueError("Invalid tumor name")
+    if len(tumor + ".purple.driver.catalog.somatic.tsv") > 255:
+        raise ValueError("Tumor filename exceeds 255 bytes")

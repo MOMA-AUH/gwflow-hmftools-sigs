@@ -26,7 +26,7 @@ test:
   imports:
     - gwflow_hmftools_sigs
   commands:
-    - python -c "from gwflow_hmftools_sigs import TextInput, CountParameters, count_lines"
+    - python -c "from gwflow_hmftools_sigs import sigs; from inspect import signature; assert set(('purple', 'signatures', 'resources')) <= signature(sigs).parameters.keys()"
     - python -c "import json; from importlib.resources import files; json.loads(files('gwflow_hmftools_sigs').joinpath('image-manifest.json').read_text())"
 
 about:
